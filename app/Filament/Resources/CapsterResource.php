@@ -23,7 +23,8 @@ class CapsterResource extends Resource
 {
     protected static ?string $model = Capster::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+protected static ?string $navigationIcon = 'heroicon-o-user-group';
+
     public static function canAccess(): bool
     {
         return Auth::user()?->roles->pluck('name')->contains('admin');
@@ -36,7 +37,12 @@ class CapsterResource extends Resource
                 TextInput::make('name')
                     ->label('Nama Capster')
                     ->required()
-                    ->maxLength(255),
+                    ->maxLength(255)
+                    ->unique(
+                        table: 'capsters',
+                        column: 'name',
+                        ignorable: fn ($record) => $record
+                    ),
 
                 TextInput::make('expertise')
                     ->label('Keahlian')

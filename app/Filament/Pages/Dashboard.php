@@ -19,6 +19,8 @@ class Dashboard extends Page
         return [
             \App\Filament\Widgets\TotalBookingWidget::class,
             \App\Filament\Widgets\TopCollectionChartWidget::class,
+            \App\Filament\Widgets\TopPelanggan::class,
+            \App\Filament\Widgets\FavoriteCapster::class,
             \App\Filament\Widgets\RecentBookingActivityWidget::class,
         ];
     }

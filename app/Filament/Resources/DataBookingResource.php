@@ -48,13 +48,17 @@ class DataBookingResource extends Resource
                     ->relationship(
                         name: 'jamAntrian',
                         titleAttribute: 'slot_jam',
-                        modifyQueryUsing: fn ($query) => $query
+                        modifyQueryUsing: fn ($query, $get) => $query
                             ->whereDoesntHave('bookings')
+                            ->orWhereHas('bookings', function ($q) use ($get) {
+                                $q->where('jam_antrian_id', $get('jam_antrian_id'));
+                            })
                             ->with('tanggalAntrian')
                     )
                     ->getOptionLabelFromRecordUsing(
                         fn ($record) => $record->tanggalAntrian->slot_tanggal . ' - ' . $record->slot_jam
                     )
+                    ->preload()
                     ->required(),
                 
                 Select::make('capster_id')

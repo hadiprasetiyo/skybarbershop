@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('capsters', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('name')->unique();
             $table->string('expertise')->nullable();
             $table->timestamps();
         });

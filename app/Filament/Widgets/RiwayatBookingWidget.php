@@ -12,7 +12,6 @@ class RiwayatBookingWidget extends BaseWidget
     protected function getStats(): array
     {
         $totalDataBooking = DataBooking::where('user_id', Auth::user()->id)->count();
-
         $pendingDataBooking = DataBooking::where('user_id', Auth::user()->id)->where('status', '1')->count();
         $selesaiDataBooking = DataBooking::where('user_id', Auth::user()->id)->where('status', '3')->count();
 

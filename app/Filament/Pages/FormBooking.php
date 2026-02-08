@@ -41,7 +41,7 @@ class FormBooking extends Page
         $totalCapster = Capster::count();
 
         // ambil semua jam
-        $allSlots = JamAntrian::with(['tanggalAntrian', 'bookings'])->get();
+        $allSlots = JamAntrian::with(['tanggalAntrian', 'bookings'])->whereDoesntHave('bookings')->get();
 
         // hanya jam yang belum penuh (jumlah capster booked < total capster)
         $this->availableSlots = $allSlots->filter(function ($slot) use ($totalCapster) {

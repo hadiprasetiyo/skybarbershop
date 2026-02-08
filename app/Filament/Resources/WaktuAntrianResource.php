@@ -46,9 +46,9 @@ protected static ?string $navigationIcon = 'heroicon-o-clock';
                 ->relationship('jamAntrian') // dari relasi hasMany
                 ->schema([
                     TextInput::make('slot_jam')
-                        ->label('Jam Antrian (format: HH:MM)')
+                        ->label('Jam Antrian (format: HH:MM:SS)')
                         ->required()
-                        ->placeholder('Contoh: 10:00'),
+                        ->placeholder('Contoh: 10:00:00'),
                 ])
                 ->defaultItems(1)
                 ->reorderable()

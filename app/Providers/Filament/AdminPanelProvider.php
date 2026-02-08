@@ -3,6 +3,9 @@
 namespace App\Providers\Filament;
 
 use Filament\Pages;
+use App\Models\User;
+use Spatie\Permission\Models\Role;
+use Filament\Events\Auth\Registered; // ✅ event bawaan Filament
 use Filament\Panel;
 use Filament\Widgets;
 use Filament\PanelProvider;
@@ -25,28 +28,22 @@ use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 
 class AdminPanelProvider extends PanelProvider
 {
+
     public function boot(): void
     {
-        Filament::serving(function () {
-            Filament::registerRenderHook('auth.login.redirect', function () {
-                $user = Auth::user();
+        // Ketika user baru register, otomatis beri role "pengguna"
+        \Filament\Facades\Filament::serving(function () {
+            \Illuminate\Support\Facades\Event::listen(\Filament\Events\Auth\Registered::class, function ($event) {
+                $user = $event->getUser(); // ✅ gunakan getter, bukan property langsung
 
-                if (! $user) {
-                    return redirect('/admin/login');
+                if ($user instanceof \App\Models\User) {
+                    $role = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'pengguna']);
+                    $user->assignRole($role);
                 }
-
-                if ($user->roles->contains('name', 'admin')) {
-                    return redirect()->intended('/admin');
-                }
-
-                if ($user->roles->contains('name', 'pengguna')) {
-                    return redirect()->intended('/admin/dashboard-user');
-                }
-
-                return redirect('/admin/login');
             });
         });
     }
+
     public function panel(Panel $panel): Panel
     {
         return $panel
@@ -54,6 +51,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->registration()
             ->colors([
                 'primary' => Color::Amber,
             ])
@@ -63,9 +61,6 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
                 DashboardUser::class,
             ])
-            // ->resources([
-            //     App\Filament\Resources\DataCollectionResource::class, 
-            // ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
                 Widgets\AccountWidget::class,

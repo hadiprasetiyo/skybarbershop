@@ -21,8 +21,11 @@ class DashboardUser extends Page
     protected function getHeaderWidgets(): array
     {
         return [
+            \App\Filament\Widgets\WelcomeUserWidget::class,
             \App\Filament\Widgets\RiwayatBookingWidget::class,
             \App\Filament\Widgets\TopCollectionChartWidget::class,
+            \App\Filament\Widgets\TopPelanggan::class,
+            \App\Filament\Widgets\FavoriteCapster::class,
         ];
     }
 }

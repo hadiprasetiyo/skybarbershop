@@ -19,7 +19,7 @@
             </div>
 
             <!-- Info Cards -->
-            <div class="space-y-4 mb-6">
+            <div class="space-y-4 mt-6">
                 <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-xl border border-blue-100">
                     <div class="flex items-center justify-between">
                         <span class="text-sm font-medium text-gray-600">Harga</span>
@@ -40,7 +40,7 @@
 
                 <!-- Pilih Jadwal -->
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2 mt-2">
                         📅 Pilih Jadwal
                     </label>
                     <select wire:model="jam" 
@@ -57,7 +57,7 @@
 
                 <!-- Pilih Capster -->
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2 mt-2">
                         ✂️ Pilih Capster
                     </label>
 
