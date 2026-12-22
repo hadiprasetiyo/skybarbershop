@@ -40,8 +40,7 @@ class FormBooking extends Page
         // total semua capster
         $totalCapster = Capster::count();
 
-        // ambil semua jam
-        $allSlots = JamAntrian::with(['tanggalAntrian', 'bookings'])->whereDoesntHave('bookings')->get();
+        $allSlots = JamAntrian::with(['tanggalAntrian', 'bookings' => fn ($q) => $q->aktif()])->get();
 
         // hanya jam yang belum penuh (jumlah capster booked < total capster)
         $this->availableSlots = $allSlots->filter(function ($slot) use ($totalCapster) {
@@ -61,7 +60,7 @@ class FormBooking extends Page
         }
 
         $this->availableCapster = Capster::whereDoesntHave('bookings', function ($q) {
-            $q->where('jam_antrian_id', $this->jam);
+            $q->aktif()->where('jam_antrian_id', $this->jam);
         })->get();
     }
 
@@ -76,7 +75,7 @@ class FormBooking extends Page
         $capster = Capster::findOrFail($this->capster);
 
         // cek capster sudah dibooking?
-        $isBooked = DataBooking::where('capster_id', $capster->id)
+        $isBooked = DataBooking::aktif()->where('capster_id', $capster->id)
             ->where('jam_antrian_id', $slot->id)
             ->exists();
 
