@@ -40,11 +40,13 @@ class FormBooking extends Page
         // total semua capster
         $totalCapster = Capster::count();
 
-        $allSlots = JamAntrian::with(['tanggalAntrian', 'bookings' => fn ($q) => $q->aktif()])->get();
+        $allSlots = JamAntrian::with(['tanggalAntrian', 'bookings' => fn ($q) => $q->aktif()])
+            ->whereHas('tanggalAntrian', fn ($q) => $q->whereDate('slot_tanggal', '>=', today(JamAntrian::ZONA_WAKTU)->toDateString()))
+            ->get();
 
-        // hanya jam yang belum penuh (jumlah capster booked < total capster)
+        // hanya jam yang belum lewat dan belum penuh (jumlah capster booked < total capster)
         $this->availableSlots = $allSlots->filter(function ($slot) use ($totalCapster) {
-            return $slot->bookings->unique('capster_id')->count() < $totalCapster;
+            return !$slot->sudahLewat() && $slot->bookings->unique('capster_id')->count() < $totalCapster;
         })->values();
 
         $this->availableCapster = collect();
@@ -73,6 +75,15 @@ class FormBooking extends Page
 
         $slot = JamAntrian::with('tanggalAntrian')->findOrFail($this->jam);
         $capster = Capster::findOrFail($this->capster);
+
+        // id jam bisa dikirim langsung lewat Livewire, jadi jangan hanya andalkan daftar pilihan
+        if ($slot->sudahLewat()) {
+            Notification::make()
+                ->title('Jam tersebut sudah lewat, pilih jam lain.')
+                ->danger()
+                ->send();
+            return;
+        }
 
         // cek capster sudah dibooking?
         $isBooked = DataBooking::aktif()->where('capster_id', $capster->id)
