@@ -21,6 +21,12 @@ class DataBooking extends Model
         'status',
     ];
 
+    // booking yang dibatalkan (status 4) tidak lagi memakai jam dan capster-nya
+    public function scopeAktif($query)
+    {
+        return $query->where('status', '!=', 4);
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
